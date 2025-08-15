@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #DDB398 0%, #EECEDA 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .contact-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 600px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #DDB398 0%, #EECEDA 50%, #f0e0e8 100%);
+            color: black;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+
+            .form-header::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 50%;
+                background: rgba(255, 255, 255, 0.2);
+                pointer-events: none;
+            }
+
+            .form-header h1 {
+                font-size: 2.5rem;
+                margin-bottom: 10px;
+                font-weight: 700;
+            }
+
+            .form-header p {
+                font-size: 1.1rem;
+                opacity: 0.9;
+            }
+
+        .form-body {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 600;
+                color: #5a4a42;
+                font-size: 0.95rem;
+            }
+
+            .form-group input,
+            .form-group textarea {
+                width: 100%;
+                padding: 15px 20px;
+                border: 2px solid #e1e5e9;
+                border-radius: 10px;
+                font-size: 1rem;
+                transition: all 0.3s ease;
+                background: #f8f9fa;
+            }
+
+                .form-group input:focus,
+                .form-group textarea:focus {
+                    outline: none;
+                    border-color: #DDB398;
+                    background: white;
+                    box-shadow: 0 0 0 3px rgba(221, 179, 152, 0.15);
+                }
+
+            .form-group textarea {
+                resize: vertical;
+                min-height: 120px;
+            }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .success-message {
+            color: #27ae60;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .form-group.error input,
+        .form-group.error textarea {
+            border-color: #e74c3c;
+            background: #fdf2f2;
+        }
+
+        .form-group.success input,
+        .form-group.success textarea {
+            border-color: #27ae60;
+            background: #f2fdf5;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #DDB398 0%, #EECEDA 50%, #f0e0e8 100%);
+            color: #5a4a42;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .submit-btn::before {
+                content: "";
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+                transform: rotate(25deg);
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .submit-btn:hover::before {
+                opacity: 1;
+            }
+
+            .submit-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(221, 179, 152, 0.3);
+            }
+
+            .submit-btn:active {
+                transform: translateY(0);
+            }
+
+            .submit-btn:disabled {
+                opacity: 0.7;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+            .loading::after {
+                content: '';
+                width: 20px;
+                height: 20px;
+                border: 2px solid #5a4a42;
+                border-radius: 50%;
+                border-top-color: transparent;
+                animation: spin 1s linear infinite;
+            }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+            .notification.success {
+                background: #27ae60;
+            }
+
+            .notification.error {
+                background: #e74c3c;
+            }
+
+            .notification.show {
+                transform: translateX(0);
+            }
+
+        @media (max-width: 768px) {
+            .contact-container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .form-header {
+                padding: 30px 20px;
+            }
+
+                .form-header h1 {
+                    font-size: 2rem;
+                }
+
+            .form-body {
+                padding: 30px 20px;
+            }
+
+            .form-group input,
+            .form-group textarea {
+                padding: 12px 15px;
+            }
+
+            .submit-btn {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .form-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .form-header p {
+                font-size: 1rem;
+            }
+
+            .form-body {
+                padding: 25px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="contact-container">
+        <div class="form-header">
+            <h1>Get In Touch</h1>
+            <p>We'd love to hear from you. Send us a message!</p>
+        </div>
+
+        <form class="form-body" id="contactForm">
+            <div class="form-group">
+                <label for="fullName">Full Name *</label>
+                <input type="text" id="fullName" name="fullName" required>
+                <div class="error-message" id="fullNameError"></div>
+                <div class="success-message" id="fullNameSuccess">Looks good!</div>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" required>
+                <div class="error-message" id="emailError"></div>
+                <div class="success-message" id="emailSuccess">Valid email format!</div>
+            </div>
+            <div class="form-group">
+                <label for="subject">Subject *</label>
+                <input type="text" id="subject" name="subject" required>
+                <div class="error-message" id="subjectError"></div>
+                <div class="success-message" id="subjectSuccess">Subject added!</div>
+            </div>
+            <div class="form-group">
+                <label for="message">Message *</label>
+                <textarea id="message" name="message" placeholder="Tell us more about your inquiry..." required></textarea>
+                <div class="error-message" id="messageError"></div>
+                <div class="success-message" id="messageSuccess">Message looks great!</div>
+            </div>
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <span id="btnText">Send Message</span>
+                <div class="loading" id="loading"></div>
+            </button>
+        </form>
+    </div>
+    <div class="notification" id="notification"></div>
+    <script>
+        class ContactForm {
+            constructor() {
+                this.form = document.getElementById('contactForm');
+                this.submitBtn = document.getElementById('submitBtn');
+                this.btnText = document.getElementById('btnText');
+                this.loading = document.getElementById('loading');
+                this.notification = document.getElementById('notification');
+
+                this.fields = {
+                    fullName: document.getElementById('fullName'),
+                    email: document.getElementById('email'),
+                    subject: document.getElementById('subject'),
+                    message: document.getElementById('message')
+                };
+                this.init();
+            }
+            init() {
+                this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+
+                Object.keys(this.fields).forEach(fieldName => {
+                    this.fields[fieldName].addEventListener('blur', () => {
+                        this.validateField(fieldName);
+                    });
+
+                    this.fields[fieldName].addEventListener('input', () => {
+                        this.clearFieldError(fieldName);
+                    });
+                });
+            }
+            validateField(fieldName) {
+                const field = this.fields[fieldName];
+                const value = field.value.trim();
+                const formGroup = field.closest('.form-group');
+
+                formGroup.classList.remove('error', 'success');
+                this.hideMessage(fieldName, 'error');
+                this.hideMessage(fieldName, 'success');
+                let isValid = true;
+                let errorMessage = '';
+                if (!value) {
+                    errorMessage = this.getRequiredMessage(fieldName);
+                    isValid = false;
+                } else {
+                    switch (fieldName) {
+                        case 'fullName':
+                            if (value.length < 2) {
+                                errorMessage = 'Name must be at least 2 characters long';
+                                isValid = false;
+                            } else if (!/^[a-zA-Z\s]+$/.test(value)) {
+                                errorMessage = 'Name can only contain letters and spaces';
+                                isValid = false;
+                            }
+                            break;
+
+                        case 'email':
+                            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                            if (!emailRegex.test(value)) {
+                                errorMessage = 'Please enter a valid email address';
+                                isValid = false;
+                            }
+                            break;
+
+                        case 'subject':
+                            if (value.length < 3) {
+                                errorMessage = 'Subject must be at least 3 characters long';
+                                isValid = false;
+                            }
+                            break;
+
+                        case 'message':
+                            if (value.length < 10) {
+                                errorMessage = 'Message must be at least 10 characters long';
+                                isValid = false;
+                            }
+                            break;
+                    }
+                }
+                if (!isValid) {
+                    formGroup.classList.add('error');
+                    this.showMessage(fieldName, 'error', errorMessage);
+                } else {
+                    formGroup.classList.add('success');
+                    this.showMessage(fieldName, 'success');
+                }
+                return isValid;
+            }
+            getRequiredMessage(fieldName) {
+                const messages = {
+                    fullName: 'Please enter your full name',
+                    email: 'Please enter your email address',
+                    subject: 'Please enter a subject',
+                    message: 'Please enter your message'
+                };
+                return messages[fieldName];
+            }
+            showMessage(fieldName, type, message = '') {
+                const messageElement = document.getElementById(`${fieldName}${type === 'error' ? 'Error' : 'Success'}`);
+                if (messageElement) {
+                    if (message) {
+                        messageElement.textContent = message;
+                    }
+                    messageElement.style.display = 'block';
+                }
+            }
+            hideMessage(fieldName, type) {
+                const messageElement = document.getElementById(`${fieldName}${type === 'error' ? 'Error' : 'Success'}`);
+                if (messageElement) {
+                    messageElement.style.display = 'none';
+                }
+            }
+            clearFieldError(fieldName) {
+                const field = this.fields[fieldName];
+                const formGroup = field.closest('.form-group');
+                formGroup.classList.remove('error');
+                this.hideMessage(fieldName, 'error');
+            }
+            async handleSubmit(e) {
+                e.preventDefault();
+                let isFormValid = true;
+                Object.keys(this.fields).forEach(fieldName => {
+                    if (!this.validateField(fieldName)) {
+                        isFormValid = false;
+                    }
+                });
+                if (!isFormValid) {
+                    this.showNotification('Please fix the errors before submitting', 'error');
+                    return;
+                }
+                this.setLoadingState(true);
+                try {
+                    await this.simulateSubmission();
+                    this.showNotification('Message sent successfully! We\'ll get back to you soon.', 'success');
+                    this.form.reset();
+                    this.clearAllFieldStates();
+                } catch (error) {
+                    this.showNotification('Failed to send message. Please try again.', 'error');
+                } finally {
+                    this.setLoadingState(false);
+                }
+            }
+            setLoadingState(isLoading) {
+                if (isLoading) {
+                    this.submitBtn.disabled = true;
+                    this.btnText.style.opacity = '0';
+                    this.loading.style.display = 'block';
+                } else {
+                    this.submitBtn.disabled = false;
+                    this.btnText.style.opacity = '1';
+                    this.loading.style.display = 'none';
+                }
+            }
+            simulateSubmission() {
+                return new Promise((resolve) => {
+                    setTimeout(resolve, 2000);
+                });
+            }
+            showNotification(message, type) {
+                this.notification.textContent = message;
+                this.notification.className = `notification ${type}`;
+                this.notification.classList.add('show');
+                setTimeout(() => {
+                    this.notification.classList.remove('show');
+                }, 4000);
+            }
+            clearAllFieldStates() {
+                Object.keys(this.fields).forEach(fieldName => {
+                    const field = this.fields[fieldName];
+                    const formGroup = field.closest('.form-group');
+                    formGroup.classList.remove('error', 'success');
+                    this.hideMessage(fieldName, 'error');
+                    this.hideMessage(fieldName, 'success');
+                });
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            new ContactForm();
+        });
+    </script>
+</body>
+</html>
